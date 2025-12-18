@@ -131,8 +131,14 @@
   .table-wrapper {
     overflow-x: auto;
   }
-    
-    /* Keep first column visible while horizontally scrolling the Man Hours table */
+   
+  /* Allow vertical scrolling so sticky headers remain visible in the Man Hours table */
+  .table-wrapper.man-hours-wrapper {
+    max-height: 70vh;
+    overflow: auto;
+  }
+
+  /* Keep first column visible while horizontally scrolling the Man Hours table */
   #manHoursTable th:first-child,
   #manHoursTable td:first-child {
     position: sticky;

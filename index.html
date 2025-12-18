@@ -131,6 +131,22 @@
   .table-wrapper {
     overflow-x: auto;
   }
+    
+    /* Keep first column visible while horizontally scrolling the Man Hours table */
+  #manHoursTable th:first-child,
+  #manHoursTable td:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--gray-lighter);
+  }
+
+  #manHoursTable th:first-child {
+    z-index: 3; /* keep top-left header cell above other sticky cells */
+  }
+
+  #manHoursTable td:first-child {
+    z-index: 2;
+  }
   .loader-overlay {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;

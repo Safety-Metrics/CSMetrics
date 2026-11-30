@@ -41,6 +41,7 @@ button,input{font:inherit}button{cursor:pointer}.top{background:linear-gradient(
 </main>
 <script>
 const DATA_URL = "./data/manuals.json";
+const DISCOVERED_DATA_URL = "./data/discovered-manuals.json";
 let library = null, activeSection = null;
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -92,6 +93,23 @@ async function start(){
   if(!response.ok)throw new Error(`Library file returned ${response.status}`);
   library=await response.json();
   if(!Array.isArray(library.sections))throw new Error("The library file is missing its sections array.");
+  // GitHub Actions builds this second catalogue automatically from every PDF in /manuals.
+  // Keep the hand-maintained catalogue and automatically discovered files together.
+  try{
+   const discoveredResponse=await fetch(DISCOVERED_DATA_URL,{cache:"no-store"});
+   if(discoveredResponse.ok){
+    const discovered=await discoveredResponse.json();
+    if(Array.isArray(discovered.sections)){
+     const existingIds=new Set(library.sections.map(section=>section.id));
+     discovered.sections.forEach(section=>{
+      let id=section.id;
+      if(existingIds.has(id))id="uploaded-"+id;
+      existingIds.add(id);
+      library.sections.push({...section,id});
+     });
+    }
+   }
+  }catch(indexError){console.warn("Automatic PDF index is not available yet.",indexError);}
   stats();renderCategories();renderSection();
   $("search").addEventListener("input",()=>{renderCategories();renderSection();});
  }catch(error){
